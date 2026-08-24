@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#8b5cf6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>欲望温度计 · 性压抑指数测试</title>
+<title>性压抑动物园 · 压抑指数测试</title>
 <style>
   :root{
     --bg1:#fdf2f8; --bg2:#eef2ff; --bg3:#e8fbf3;
@@ -278,17 +278,16 @@
 
   <!-- ============ 首页 ============ -->
   <section class="screen intro active" id="screenIntro" aria-label="测试介绍">
-    <div class="logo-badge">🌈 彩虹版 · 男同专属</div>
-    <div class="hero-emoji" aria-hidden="true">🫧</div>
-    <h1 class="title">欲望温度计</h1>
-    <p class="tagline">14 个轻松的问题，测测你当下的「性压抑指数」——看看你和自己的欲望、身份、关系之间，现在是松是紧。</p>
+    <div class="hero-emoji" aria-hidden="true">🦁</div>
+    <h1 class="title">性压抑动物园</h1>
+    <p class="tagline">欢迎来到性压抑动物园 🐾 15 个轻松的问题，测测你心里那只动物，现在是被放养，还是被关着。</p>
     <div class="feature-chips" aria-hidden="true">
-      <span class="chip">📝 14 题</span>
+      <span class="chip">📝 15 题</span>
       <span class="chip">⏱️ 约 3 分钟</span>
       <span class="chip">🔒 仅存本地</span>
     </div>
     <div class="intro-card">
-      <strong>测完你会得到：</strong>一个 0–100 的压抑指数、一只专属动物人格、四个维度的松紧分析，以及几条今天就能用上的小建议。
+      <strong>测完你会得到：</strong>一个 0–100 的性压抑指数、一只属于你的动物园身份、四个维度的松紧分析，以及几条今天就能用上的小建议。<br>先选你的性取向，后面的题目会自动换成适合你的表述。
     </div>
     <div class="intro-actions">
       <button class="btn btn-primary" id="btnStart" type="button">开始测试</button>
@@ -354,12 +353,7 @@
 
       <h3 class="section-title">🌱 每个阶段都适用的小事</h3>
       <div class="tips-card">
-        <ul>
-          <li>安全第一：在还没准备好的环境里保护隐私不是虚伪，而是聪明的自我保护。</li>
-          <li>找到你的「同温层」：同志社群、LGBTQ+ 友好的朋友或线上小组，能帮你确认「我不是一个人」。</li>
-          <li>专业支持：如果你愿意，可以找彩虹友善的心理咨询师聊聊，这和有感冒看医生一样自然。</li>
-          <li>日常照顾自己：规律睡眠、适度运动、写日记、亲近自然，都是低成本的减压方式。</li>
-        </ul>
+        <ul id="tipsList"></ul>
       </div>
 
       <div class="result-actions">
@@ -378,22 +372,31 @@
    想改题目？直接编辑下面的 QUESTIONS 数组即可。
    每题可选维度：self 自我接纳 / pressure 家庭与社会压力
                 express 表达自由 / intimacy 亲密关系
+   第一题是性取向题（不计分），后面题目的表述会按选择自动切换。
    ===================================================== */
+const ORIENTATIONS = [
+  { id:"gay",      label:"同性恋", emoji:"🌈" },
+  { id:"straight", label:"异性恋", emoji:"💙" },
+  { id:"bi",       label:"双性恋", emoji:"💜" },
+  { id:"secret",   label:"保密",   emoji:"🙈" }
+];
+
 const QUESTIONS = [
-  { q:"我有时会为自己的同性吸引感到内疚或羞耻。", dim:"self" },
-  { q:"在家人面前，我会刻意避开任何与「同志」有关的话题。", dim:"pressure" },
-  { q:"每次对同性产生好感时，我都会下意识告诉自己「别想了」。", dim:"self" },
+  { q:"你的性取向是？（仅用于调整后面的题目措辞，答案只存本地）", dim:null, orientation:true },
+  { variants:{ gay:"我有时会为自己的同性吸引感到内疚或羞耻。", straight:"我有时会为自己的性吸引或相关想法感到内疚或羞耻。", bi:"我有时会为自己的性吸引或相关想法感到内疚或羞耻。", secret:"我有时会为自己的性吸引或相关想法感到内疚或羞耻。" }, dim:"self" },
+  { variants:{ gay:"在家人面前，我会刻意避开任何与「同志」有关的话题。", straight:"在家人面前，我会刻意避开任何与「恋爱」「性」有关的话题。", bi:"在家人面前，我会刻意避开任何与「取向」「恋爱」有关的话题。", secret:"在家人面前，我会刻意避开任何与「恋爱」「性」有关的话题。" }, dim:"pressure" },
+  { variants:{ gay:"每次对同性产生好感时，我都会下意识告诉自己「别想了」。", straight:"每次对喜欢的人产生好感时，我都会下意识告诉自己「别想了」。", bi:"每次对喜欢的人产生好感时，我都会下意识告诉自己「别想了」。", secret:"每次对喜欢的人产生好感时，我都会下意识告诉自己「别想了」。" }, dim:"self" },
   { q:"我不敢在社交软件上放真实照片，害怕被熟人认出。", dim:"pressure" },
   { q:"我偶尔会觉得自己的欲望是「不正常」的，需要被压制。", dim:"self" },
-  { q:"同事朋友聊起恋爱话题时，我会假装自己对异性有兴趣。", dim:"pressure" },
+  { variants:{ gay:"同事朋友聊起恋爱话题时，我会假装自己对异性有兴趣。", straight:"同事朋友聊起恋爱话题时，我会假装自己对恋爱毫无兴趣。", bi:"同事朋友聊起恋爱话题时，我会假装自己只对某一类人有兴趣。", secret:"同事朋友聊起恋爱话题时，我会假装自己对恋爱毫无兴趣。" }, dim:"pressure" },
   { q:"就算只有自己一个人，我也很难坦然承认自己的性需求。", dim:"express" },
-  { q:"如果家人知道我的真实取向，我担心他们会失望甚至翻脸。", dim:"pressure" },
+  { variants:{ gay:"如果家人知道我的真实取向，我担心他们会失望甚至翻脸。", straight:"如果家人知道我的真实感情状况，我担心他们会失望甚至翻脸。", bi:"如果家人知道我的真实取向，我担心他们会失望甚至翻脸。", secret:"如果家人知道我的真实感情状况，我担心他们会失望甚至翻脸。" }, dim:"pressure" },
   { q:"我常靠工作、游戏或刷手机，来转移对亲密关系的渴望。", dim:"intimacy" },
-  { q:"看到同性情侣或亲密画面时，我会下意识紧张或移开视线。", dim:"express" },
+  { variants:{ gay:"看到同性情侣或亲密画面时，我会下意识紧张或移开视线。", straight:"看到别人亲密或恋爱的画面时，我会下意识紧张或移开视线。", bi:"看到亲密或恋爱的画面时，我会下意识紧张或移开视线。", secret:"看到别人亲密或恋爱的画面时，我会下意识紧张或移开视线。" }, dim:"express" },
   { q:"约会或恋爱中，我很难直接说出自己的喜好和边界。", dim:"intimacy" },
   { q:"我担心「放纵欲望」会让自己失控，甚至变成坏人。", dim:"intimacy" },
   { q:"即使内心压抑，我也不愿向任何人倾诉自己的真实感受。", dim:"express" },
-  { q:"我潜意识里觉得，同性之间的爱和性不如异性恋「正当」。", dim:"self" }
+  { variants:{ gay:"我潜意识里觉得，同性之间的爱和性不如异性恋「正当」。", straight:"我潜意识里觉得，表达欲望和爱意是「不正经」的。", bi:"我潜意识里觉得，自己喜欢不同类型的人这件事是「不正常」的。", secret:"我潜意识里觉得，表达欲望和爱意是「不正经」的。" }, dim:"self" }
 ];
 
 const OPTIONS = [
@@ -500,6 +503,14 @@ let answers = [];
 let current = 0;
 let lock = false;
 
+function getOrientation(){
+  return typeof answers[0] === "string" ? answers[0] : "secret";
+}
+function questionText(q){
+  if(q.orientation) return q.q;
+  return q.variants ? (q.variants[getOrientation()] || q.variants.secret) : q.q;
+}
+
 /* ---------- 本地存档 ---------- */
 function loadSaved(){
   try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
@@ -537,12 +548,17 @@ function renderQuestion(){
   el("qTotal").textContent = total;
   el("qNow").textContent = current + 1;
   el("qNum").textContent = "Q" + (current + 1);
-  el("qText").textContent = q.q;
+  el("qText").textContent = questionText(q);
 
-  const dim = DIMS[q.dim];
+  const dim = q.dim ? DIMS[q.dim] : null;
   const tag = el("dimTag");
-  tag.textContent = dim.label;
-  tag.style.background = dim.color;
+  if(dim){
+    tag.textContent = dim.label;
+    tag.style.background = dim.color;
+    tag.style.display = "";
+  }else{
+    tag.style.display = "none";
+  }
 
   const answeredCount = answers.filter(a => a !== null).length;
   const pct = Math.round(((answeredCount + (answers[current] !== null ? 1 : 0)) / total) * 100);
@@ -551,16 +567,29 @@ function renderQuestion(){
 
   const wrap = el("options");
   wrap.innerHTML = "";
-  OPTIONS.forEach((opt, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "option" + (answers[current] === i ? " selected" : "");
-    btn.setAttribute("role", "radio");
-    btn.setAttribute("aria-checked", answers[current] === i ? "true" : "false");
-    btn.innerHTML = '<span>' + opt.label + '</span><span class="check" aria-hidden="true">✓</span>';
-    btn.addEventListener("click", () => choose(i));
-    wrap.appendChild(btn);
-  });
+  if(q.orientation){
+    ORIENTATIONS.forEach((o, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option" + (answers[current] === o.id ? " selected" : "");
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", answers[current] === o.id ? "true" : "false");
+      btn.innerHTML = '<span>' + o.emoji + " " + o.label + '</span><span class="check" aria-hidden="true">✓</span>';
+      btn.addEventListener("click", () => choose(i));
+      wrap.appendChild(btn);
+    });
+  }else{
+    OPTIONS.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option" + (answers[current] === i ? " selected" : "");
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", answers[current] === i ? "true" : "false");
+      btn.innerHTML = '<span>' + opt.label + '</span><span class="check" aria-hidden="true">✓</span>';
+      btn.addEventListener("click", () => choose(i));
+      wrap.appendChild(btn);
+    });
+  }
 
   el("btnPrev").style.visibility = current === 0 ? "hidden" : "visible";
   const nextBtn = el("btnNext");
@@ -571,19 +600,22 @@ function renderQuestion(){
 function choose(i){
   if(lock) return;
   lock = true;
-  answers[current] = i;
+  const q = QUESTIONS[current];
+  const val = q.orientation ? ORIENTATIONS[i].id : i;
+  answers[current] = val;
   save();
 
   const buttons = el("options").querySelectorAll(".option");
   buttons.forEach((b, idx) => {
-    b.classList.toggle("selected", idx === i);
-    b.setAttribute("aria-checked", idx === i ? "true" : "false");
+    const v = q.orientation ? ORIENTATIONS[idx].id : idx;
+    b.classList.toggle("selected", v === val);
+    b.setAttribute("aria-checked", v === val ? "true" : "false");
   });
   el("btnNext").disabled = false;
 
   setTimeout(() => {
     lock = false;
-    if (answers[current] === i && !el("screenResult").classList.contains("active")) next();
+    if (answers[current] === val && !el("screenResult").classList.contains("active")) next();
   }, 320);
 }
 
@@ -602,14 +634,15 @@ function prev(){
 
 /* ---------- 结果 ---------- */
 function calcResult(){
-  const total = answers.reduce((s, v) => s + (v + 1), 0); // 选项下标 0-4 -> 1-5 分
-  const min = QUESTIONS.length * 1, max = QUESTIONS.length * 5;
+  const scored = QUESTIONS.map((q, i) => ({ q, i })).filter(x => x.q.dim); // 跳过性取向题
+  const total = scored.reduce((s, x) => s + (answers[x.i] + 1), 0); // 选项下标 0-4 -> 1-5 分
+  const min = scored.length * 1, max = scored.length * 5;
   const index = Math.round(((total - min) / (max - min)) * 100);
   const tier = TIERS.find(t => index <= t.max);
 
   const dimScores = {};
   Object.keys(DIMS).forEach(k => {
-    const items = QUESTIONS.map((q, i) => ({ q, i })).filter(x => x.q.dim === k);
+    const items = scored.filter(x => x.q.dim === k);
     const sum = items.reduce((s, x) => s + (answers[x.i] + 1), 0);
     const lo = items.length * 1, hi = items.length * 5;
     dimScores[k] = Math.round(((sum - lo) / (hi - lo)) * 100);
@@ -643,6 +676,18 @@ function showResult(){
   el("hiddenEggs").innerHTML = eggs.map(e =>
     '<div class="hidden-egg">🎁 触发隐藏款：<b>' + e.name + "</b> " + e.emoji + " —— " + e.line + "</div>"
   ).join("");
+
+  const isStraight = getOrientation() === "straight";
+  el("tipsList").innerHTML = [
+    "<li>安全第一：在还没准备好的环境里保护隐私不是虚伪，而是聪明的自我保护。</li>",
+    isStraight
+      ? "<li>找到你的「同温层」：信任的朋友、兴趣社群或线上小组，能帮你确认「我不是一个人」。</li>"
+      : "<li>找到你的「同温层」：同志社群、LGBTQ+ 友好的朋友或线上小组，能帮你确认「我不是一个人」。</li>",
+    isStraight
+      ? "<li>专业支持：如果你愿意，可以找专业心理咨询师聊聊，这和有感冒看医生一样自然。</li>"
+      : "<li>专业支持：如果你愿意，可以找彩虹友善的心理咨询师聊聊，这和有感冒看医生一样自然。</li>",
+    "<li>日常照顾自己：规律睡眠、适度运动、写日记、亲近自然，都是低成本的减压方式。</li>"
+  ].join("");
 
   const adviceWrap = el("adviceList");
   adviceWrap.innerHTML = "";
@@ -707,9 +752,9 @@ function showToast(msg){
 
 function shareResult(){
   const { index, tier } = calcResult();
-  const text = "我的「性压抑指数」是 " + index + "/100，动物人格：" + tier.name + " " + tier.emoji + "\n「" + tier.tagline + "」\n14 道题、约 3 分钟，你也来测测自己是哪只动物～";
+  const text = "我的性压抑指数是 " + index + "/100，动物园身份：" + tier.name + " " + tier.emoji + "\n「" + tier.tagline + "」\n15 道题、约 3 分钟，你也来测测你是园里哪只动物～";
   if(navigator.share){
-    navigator.share({ title:"欲望温度计", text }).catch(() => {});
+    navigator.share({ title:"性压抑动物园", text }).catch(() => {});
   }else if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(() => showToast("结果文案已复制，去粘贴分享吧"));
   }else{
