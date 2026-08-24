@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>欲望温度计 · 性压抑指数测试</title>
+<style>
+  :root{
+    --bg1:#fdf2f8; --bg2:#eef2ff; --bg3:#e8fbf3;
+    --ink:#2b2340; --muted:#7b7391;
+    --card:#ffffff;
+    --brand1:#8b5cf6; --brand2:#ec4899; --brand3:#fb923c;
+    --border:#efe6f6;
+    --shadow:0 12px 32px rgba(120,90,190,.14);
+    --radius:22px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(165deg,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    padding:calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+  }
+  .screen{display:none; flex:1; flex-direction:column;}
+  .screen.active{display:flex; animation:screenIn .35s ease both;}
+  @keyframes screenIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .logo-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    align-self:center;
+    background:rgba(255,255,255,.7);
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-size:13px; font-weight:600;
+    padding:7px 14px; border-radius:999px;
+    backdrop-filter:blur(8px);
+  }
+
+  /* ---------- 首页 ---------- */
+  .intro{justify-content:center; text-align:center; gap:0;}
+  .hero-emoji{
+    font-size:92px; line-height:1.1;
+    margin:28px 0 18px;
+    animation:floaty 3.6s ease-in-out infinite;
+    filter:drop-shadow(0 12px 24px rgba(236,72,153,.25));
+  }
+  @keyframes floaty{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-9px);}
+  }
+  h1.title{
+    font-size:29px; font-weight:800; letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--brand1),var(--brand2) 55%,var(--brand3));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .tagline{color:var(--muted); font-size:15.5px; line-height:1.75; margin:14px auto 0; max-width:340px;}
+  .feature-chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:22px 0 8px;}
+  .chip{
+    background:rgba(255,255,255,.75); border:1px solid var(--border);
+    color:#4c4368; font-size:13px; font-weight:600;
+    padding:7px 12px; border-radius:999px;
+  }
+  .intro-card{
+    background:rgba(255,255,255,.72);
+    border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px; margin-top:22px;
+    text-align:left; font-size:14px; line-height:1.8; color:#5b5277;
+    backdrop-filter:blur(8px);
+  }
+  .intro-card strong{color:var(--ink);}
+  .intro-actions{margin-top:24px; display:flex; flex-direction:column; gap:10px;}
+  .privacy-note{color:var(--muted); font-size:12.5px; text-align:center; margin-top:16px;}
+
+  /* ---------- 按钮 ---------- */
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    font-family:inherit; font-size:16px; font-weight:700;
+    padding:15px 20px; border-radius:16px;
+    transition:transform .12s ease, opacity .15s ease, box-shadow .2s ease;
+    min-height:52px;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+  .btn-primary{
+    color:#fff; width:100%;
+    background:linear-gradient(90deg,var(--brand1),var(--brand2) 60%,var(--brand3));
+    box-shadow:0 10px 24px rgba(236,72,153,.28);
+  }
+  .btn-primary:not(:disabled):hover{box-shadow:0 12px 28px rgba(236,72,153,.36);}
+  .btn-ghost{
+    color:#6d6488; background:rgba(255,255,255,.7);
+    border:1px solid var(--border); flex:1;
+  }
+  .btn-row{display:flex; gap:10px; margin-top:20px;}
+
+  /* ---------- 答题页 ---------- */
+  .quiz-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;}
+  .counter{font-size:13.5px; font-weight:700; color:#6d6488;}
+  .counter b{color:var(--brand2); font-size:16px;}
+  .dim-tag{font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; color:#fff;}
+  .progress{height:8px; background:rgba(255,255,255,.8); border-radius:999px; overflow:hidden; margin-bottom:22px;}
+  .progress-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg,var(--brand1),var(--brand2),var(--brand3));
+    border-radius:999px; transition:width .45s cubic-bezier(.22,1,.36,1);
+  }
+  .q-card{
+    background:var(--card); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px 22px;
+    flex:1; display:flex; flex-direction:column;
+  }
+  .q-num{
+    font-size:12.5px; font-weight:700; letter-spacing:1px;
+    color:var(--brand1); text-transform:uppercase; margin-bottom:12px;
+  }
+  .q-text{font-size:19px; font-weight:700; line-height:1.65; margin-bottom:24px;}
+  .options{display:flex; flex-direction:column; gap:11px; margin-top:auto;}
+  .option{
+    appearance:none; border:1.5px solid #eadff2; background:#fbf8fe;
+    border-radius:16px; padding:14px 16px; cursor:pointer;
+    font-family:inherit; font-size:15.5px; font-weight:600; color:var(--ink);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+    min-height:52px; text-align:left;
+  }
+  .option:active{transform:scale(.985);}
+  .option .check{
+    width:22px; height:22px; border-radius:50%;
+    border:2px solid #d9cce8; flex:none;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:12px; color:transparent; transition:all .15s ease;
+  }
+  .option.selected{
+    border-color:var(--brand2);
+    background:linear-gradient(90deg,#fff0f6,#f6efff);
+  }
+  .option.selected .check{
+    background:linear-gradient(135deg,var(--brand1),var(--brand2));
+    border-color:transparent; color:#fff;
+  }
+
+  /* ---------- 结果页 ---------- */
+  .result{overflow:hidden;}
+  .result-scroll{overflow-y:auto; -webkit-overflow-scrolling:touch;}
+  .ring-wrap{position:relative; width:210px; height:210px; margin:8px auto 6px;}
+  .ring-wrap svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .ring-track{fill:none; stroke:#eee4f6; stroke-width:15;}
+  .ring-progress{
+    fill:none; stroke:url(#gradRing); stroke-width:15; stroke-linecap:round;
+    stroke-dasharray:464.96; stroke-dashoffset:464.96;
+    transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1);
+  }
+  .ring-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-label{font-size:12.5px; color:var(--muted); font-weight:600; letter-spacing:1px;}
+  .ring-value{font-size:46px; font-weight:800; line-height:1.15; color:var(--ink);}
+  .ring-value small{font-size:16px; color:var(--muted); font-weight:700;}
+  .result-head{text-align:center; margin-top:10px;}
+  .tier-chip{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:13px; font-weight:800; color:#fff;
+    padding:7px 14px; border-radius:999px; margin-bottom:12px;
+  }
+  .tier-title{font-size:24px; font-weight:800; line-height:1.4;}
+  .tier-desc{
+    color:#5b5277; font-size:15px; line-height:1.85;
+    margin:12px auto 0; max-width:360px;
+  }
+  .section-title{
+    font-size:17px; font-weight:800; margin:28px 0 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .advice-card{
+    background:var(--card); border-radius:18px; box-shadow:var(--shadow);
+    padding:16px 16px 16px 18px; display:flex; gap:12px; align-items:flex-start;
+    margin-bottom:11px; position:relative; overflow:hidden;
+  }
+  .advice-card::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:linear-gradient(180deg,var(--brand1),var(--brand2));
+  }
+  .advice-num{
+    flex:none; width:26px; height:26px; border-radius:50%;
+    background:linear-gradient(135deg,var(--brand1),var(--brand2));
+    color:#fff; font-size:13px; font-weight:800;
+    display:inline-flex; align-items:center; justify-content:center; margin-top:2px;
+  }
+  .advice-card p{font-size:14.5px; line-height:1.75; color:#4c4368;}
+  .dim-block{
+    background:var(--card); border-radius:18px; box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .dim-row{margin-bottom:16px;}
+  .dim-row:last-child{margin-bottom:0;}
+  .dim-row-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;}
+  .dim-name{font-size:14px; font-weight:700;}
+  .dim-dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px;}
+  .dim-score{font-size:14px; font-weight:800;}
+  .dim-track{height:8px; background:#f1eaf7; border-radius:999px; overflow:hidden;}
+  .dim-fill{height:100%; width:0%; border-radius:999px; transition:width .9s cubic-bezier(.22,1,.36,1);}
+  .sw-cards{display:flex; flex-direction:column; gap:10px; margin-top:16px;}
+  .sw-card{
+    background:rgba(255,255,255,.72); border:1px solid var(--border);
+    border-radius:16px; padding:13px 16px;
+    font-size:14px; line-height:1.65; color:#5b5277;
+  }
+  .sw-card b{color:var(--ink);}
+  .tips-card{
+    background:rgba(255,255,255,.72); border:1px solid var(--border);
+    border-radius:var(--radius); padding:18px 20px; margin-top:12px;
+  }
+  .tips-card ul{list-style:none;}
+  .tips-card li{
+    padding-left:24px; position:relative;
+    font-size:14px; line-height:1.75; color:#5b5277; margin-bottom:10px;
+  }
+  .tips-card li:last-child{margin-bottom:0;}
+  .tips-card li::before{content:"🌈"; position:absolute; left:0; top:2px; font-size:13px;}
+  .result-actions{margin-top:26px; display:flex; flex-direction:column; gap:10px;}
+  .disclaimer{
+    font-size:12px; line-height:1.75; color:var(--muted);
+    text-align:center; margin-top:24px;
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:36px; transform:translateX(-50%) translateY(20px);
+    background:rgba(43,35,64,.92); color:#fff; font-size:13.5px; font-weight:600;
+    padding:11px 18px; border-radius:999px; opacity:0; pointer-events:none;
+    transition:all .3s ease; z-index:99; white-space:nowrap; max-width:88vw;
+    text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 首页 ============ -->
+  <section class="screen intro active" id="screenIntro" aria-label="测试介绍">
+    <div class="logo-badge">🌈 彩虹版 · 男同专属</div>
+    <div class="hero-emoji" aria-hidden="true">🫧</div>
+    <h1 class="title">欲望温度计</h1>
+    <p class="tagline">14 个轻松的问题，测测你当下的「性压抑指数」——看看你和自己的欲望、身份、关系之间，现在是松是紧。</p>
+    <div class="feature-chips" aria-hidden="true">
+      <span class="chip">📝 14 题</span>
+      <span class="chip">⏱️ 约 3 分钟</span>
+      <span class="chip">🔒 仅存本地</span>
+    </div>
+    <div class="intro-card">
+      <strong>测完你会得到：</strong>一个 0–100 的压抑指数、一段温暖的解读、四个维度的松紧分析，以及几条今天就能用上的小建议。
+    </div>
+    <div class="intro-actions">
+      <button class="btn btn-primary" id="btnStart" type="button">开始测试</button>
+    </div>
+    <p class="privacy-note">🔒 你的答案只保存在这台设备的浏览器里，不会上传。</p>
+  </section>
+
+  <!-- ============ 答题页 ============ -->
+  <section class="screen" id="screenQuiz" aria-label="答题">
+    <div class="quiz-top">
+      <span class="counter">第 <b id="qNow">1</b> / <span id="qTotal">14</span> 题</span>
+      <span class="dim-tag" id="dimTag">自我接纳</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="答题进度" id="quizProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="q-card">
+      <div class="q-num" id="qNum">Q1</div>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="options" id="options" role="radiogroup" aria-label="选择最符合你的选项"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btnPrev" type="button">上一题</button>
+      <button class="btn btn-primary" id="btnNext" type="button" disabled>下一题</button>
+    </div>
+  </section>
+
+  <!-- ============ 结果页 ============ -->
+  <section class="screen result" id="screenResult" aria-label="测试结果">
+    <div class="result-scroll">
+      <div class="ring-wrap" aria-hidden="true">
+        <svg viewBox="0 0 180 180">
+          <defs>
+            <linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="55%" stop-color="#ec4899"/>
+              <stop offset="100%" stop-color="#fb923c"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="90" cy="90" r="74"/>
+          <circle class="ring-progress" id="ringProgress" cx="90" cy="90" r="74"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-label">压抑指数</span>
+          <span class="ring-value" id="ringValue">0<small> / 100</small></span>
+        </div>
+      </div>
+      <div class="result-head" aria-live="polite">
+        <span class="tier-chip" id="tierChip">🦄 低压抑</span>
+        <h2 class="tier-title" id="tierTitle"></h2>
+        <p class="tier-desc" id="tierDesc"></p>
+      </div>
+
+      <h3 class="section-title">💌 给你的建议</h3>
+      <div id="adviceList"></div>
+
+      <h3 class="section-title">🔍 四个维度</h3>
+      <div class="dim-block" id="dimBlock"></div>
+      <div class="sw-cards" id="swCards"></div>
+
+      <h3 class="section-title">🌱 每个阶段都适用的小事</h3>
+      <div class="tips-card">
+        <ul>
+          <li>安全第一：在还没准备好的环境里保护隐私不是虚伪，而是聪明的自我保护。</li>
+          <li>找到你的「同温层」：同志社群、LGBTQ+ 友好的朋友或线上小组，能帮你确认「我不是一个人」。</li>
+          <li>专业支持：如果你愿意，可以找彩虹友善的心理咨询师聊聊，这和有感冒看医生一样自然。</li>
+          <li>日常照顾自己：规律睡眠、适度运动、写日记、亲近自然，都是低成本的减压方式。</li>
+        </ul>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btnShare" type="button">分享结果</button>
+        <button class="btn btn-ghost" id="btnRetest" type="button">重新测一次</button>
+      </div>
+      <p class="disclaimer">本测试是娱乐性质的自我探索工具，结果仅供轻松参考，不能替代专业心理评估或诊断。如果你正经历难以承受的痛苦，请务必向信任的人或专业人士求助。</p>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =====================================================
+   想改题目？直接编辑下面的 QUESTIONS 数组即可。
+   每题可选维度：self 自我接纳 / pressure 家庭与社会压力
+                express 表达自由 / intimacy 亲密关系
+   ===================================================== */
+const QUESTIONS = [
+  { q:"我有时会为自己的同性吸引感到内疚或羞耻。", dim:"self" },
+  { q:"在家人面前，我会刻意避开任何与「同志」有关的话题。", dim:"pressure" },
+  { q:"每次对同性产生好感时，我都会下意识告诉自己「别想了」。", dim:"self" },
+  { q:"我不敢在社交软件上放真实照片，害怕被熟人认出。", dim:"pressure" },
+  { q:"我偶尔会觉得自己的欲望是「不正常」的，需要被压制。", dim:"self" },
+  { q:"同事朋友聊起恋爱话题时，我会假装自己对异性有兴趣。", dim:"pressure" },
+  { q:"就算只有自己一个人，我也很难坦然承认自己的性需求。", dim:"express" },
+  { q:"如果家人知道我的真实取向，我担心他们会失望甚至翻脸。", dim:"pressure" },
+  { q:"我常靠工作、游戏或刷手机，来转移对亲密关系的渴望。", dim:"intimacy" },
+  { q:"看到同性情侣或亲密画面时，我会下意识紧张或移开视线。", dim:"express" },
+  { q:"约会或恋爱中，我很难直接说出自己的喜好和边界。", dim:"intimacy" },
+  { q:"我担心「放纵欲望」会让自己失控，甚至变成坏人。", dim:"intimacy" },
+  { q:"即使内心压抑，我也不愿向任何人倾诉自己的真实感受。", dim:"express" },
+  { q:"我潜意识里觉得，同性之间的爱和性不如异性恋「正当」。", dim:"self" }
+];
+
+const OPTIONS = [
+  { label:"完全符合", score:5 },
+  { label:"比较符合", score:4 },
+  { label:"不确定",   score:3 },
+  { label:"不太符合", score:2 },
+  { label:"完全不符合", score:1 }
+];
+
+const DIMS = {
+  self:     { label:"自我接纳",     color:"#8b5cf6" },
+  pressure: { label:"家庭与社会压力", color:"#ec4899" },
+  express:  { label:"表达自由",     color:"#f59e0b" },
+  intimacy: { label:"亲密关系",     color:"#10b981" }
+};
+
+const TIERS = [
+  {
+    max:24, name:"心态松弛的彩虹星人", emoji:"🦄", chip:"低压抑",
+    desc:"你对自己相当坦诚，欲望与身份在你心里大多是舒展的。压抑感也许偶有出现，但很少真正困住你。",
+    advice:[
+      "保持这份自我接纳，它会成为你关系里最珍贵的底气。",
+      "继续靠近那些让你「做自己」的人，松弛感会互相传染。",
+      "偶尔紧张也没关系，允许情绪出现，它不会定义你。"
+    ]
+  },
+  {
+    max:49, name:"偶尔打结的温柔", emoji:"🌤️", chip:"轻度压抑",
+    desc:"整体上你对自己是接纳的，但在某些场合——家人面前、职场上、或不熟的人群里——你仍会不自觉地收起真实的自己。",
+    advice:[
+      "找出最让你紧绷的场合，试着在那里给自己留一小块「做自己」的空间。",
+      "找一个你信任的人，练习说出一句平时不敢说的话，哪怕很小。",
+      "你不需要对所有人坦诚，但至少对一个人，可以试着真实。"
+    ]
+  },
+  {
+    max:74, name:"心里藏着一枚小开关", emoji:"🌧️", chip:"中度压抑",
+    desc:"压抑感正在悄悄消耗你的情绪和精力。你习惯先照顾别人的眼光和期待，却很少问自己真正想要什么。",
+    advice:[
+      "试着每天记录一件「今天我为自己的感受做了什么」的小事，把自己放回优先级。",
+      "接触同志社群或 LGBTQ+ 友好的圈子，被理解本身就是一种疗愈。",
+      "如果长期心累，预约彩虹友善的心理咨询师聊聊，是很有力量的一步。"
+    ]
+  },
+  {
+    max:100, name:"你辛苦了，先抱抱自己", emoji:"🌈", chip:"高度压抑",
+    desc:"长期的自我压抑可能已经影响到你的睡眠、情绪和关系。这不是你的错——很多压力来自环境，而不是你本身。",
+    advice:[
+      "优先照顾自己的身心：规律睡眠、适度运动、写日记，先把电量充回来。",
+      "找一个安全的出口：信任的朋友、同志社群、彩虹友善的咨询师，一次说一点就好。",
+      "把「必须现在出柜」的念头放下——你的安全与节奏，永远比别人的期待重要。"
+    ]
+  }
+];
+
+const STORAGE_KEY = "libidoRepressionTestV1";
+const el = id => document.getElementById(id);
+
+let answers = [];
+let current = 0;
+let lock = false;
+
+/* ---------- 本地存档 ---------- */
+function loadSaved(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); }
+  catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, current })); }
+  catch(e){}
+}
+function clearSaved(){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+}
+
+/* ---------- 屏幕切换 ---------- */
+function showScreen(name){
+  ["intro","quiz","result"].forEach(id => {
+    el("screen" + id[0].toUpperCase() + id.slice(1)).classList.toggle("active", id === name);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 答题 ---------- */
+function startQuiz(resume){
+  if(!resume){
+    answers = new Array(QUESTIONS.length).fill(null);
+    current = 0;
+  }
+  renderQuestion();
+  showScreen("quiz");
+}
+
+function renderQuestion(){
+  const total = QUESTIONS.length;
+  const q = QUESTIONS[current];
+  el("qTotal").textContent = total;
+  el("qNow").textContent = current + 1;
+  el("qNum").textContent = "Q" + (current + 1);
+  el("qText").textContent = q.q;
+
+  const dim = DIMS[q.dim];
+  const tag = el("dimTag");
+  tag.textContent = dim.label;
+  tag.style.background = dim.color;
+
+  const answeredCount = answers.filter(a => a !== null).length;
+  const pct = Math.round(((answeredCount + (answers[current] !== null ? 1 : 0)) / total) * 100);
+  el("progressFill").style.width = pct + "%";
+  el("quizProgress").setAttribute("aria-valuenow", pct);
+
+  const wrap = el("options");
+  wrap.innerHTML = "";
+  OPTIONS.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option" + (answers[current] === i ? " selected" : "");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", answers[current] === i ? "true" : "false");
+    btn.innerHTML = '<span>' + opt.label + '</span><span class="check" aria-hidden="true">✓</span>';
+    btn.addEventListener("click", () => choose(i));
+    wrap.appendChild(btn);
+  });
+
+  el("btnPrev").style.visibility = current === 0 ? "hidden" : "visible";
+  const nextBtn = el("btnNext");
+  nextBtn.disabled = answers[current] === null;
+  nextBtn.textContent = current === total - 1 ? "查看结果" : "下一题";
+}
+
+function choose(i){
+  if(lock) return;
+  lock = true;
+  answers[current] = i;
+  save();
+
+  const buttons = el("options").querySelectorAll(".option");
+  buttons.forEach((b, idx) => {
+    b.classList.toggle("selected", idx === i);
+    b.setAttribute("aria-checked", idx === i ? "true" : "false");
+  });
+  el("btnNext").disabled = false;
+
+  setTimeout(() => {
+    lock = false;
+    if (answers[current] === i && !el("screenResult").classList.contains("active")) next();
+  }, 320);
+}
+
+function next(){
+  if(current < QUESTIONS.length - 1){
+    current++;
+    renderQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function prev(){
+  if(current > 0){ current--; renderQuestion(); }
+}
+
+/* ---------- 结果 ---------- */
+function calcResult(){
+  const total = answers.reduce((s, v) => s + (v + 1), 0); // 选项下标 0-4 -> 1-5 分
+  const min = QUESTIONS.length * 1, max = QUESTIONS.length * 5;
+  const index = Math.round(((total - min) / (max - min)) * 100);
+  const tier = TIERS.find(t => index <= t.max);
+
+  const dimScores = {};
+  Object.keys(DIMS).forEach(k => {
+    const items = QUESTIONS.map((q, i) => ({ q, i })).filter(x => x.q.dim === k);
+    const sum = items.reduce((s, x) => s + (answers[x.i] + 1), 0);
+    const lo = items.length * 1, hi = items.length * 5;
+    dimScores[k] = Math.round(((sum - lo) / (hi - lo)) * 100);
+  });
+
+  const sorted = Object.keys(dimScores).sort((a, b) => dimScores[b] - dimScores[a]);
+  return { index, tier, dimScores, lowest: sorted[sorted.length - 1], highest: sorted[0] };
+}
+
+function showResult(){
+  const { index, tier, dimScores, lowest, highest } = calcResult();
+
+  el("tierChip").textContent = tier.emoji + " " + tier.chip;
+  el("tierTitle").textContent = tier.name;
+  el("tierDesc").textContent = tier.desc;
+
+  const adviceWrap = el("adviceList");
+  adviceWrap.innerHTML = "";
+  tier.advice.forEach((t, i) => {
+    const card = document.createElement("div");
+    card.className = "advice-card";
+    card.innerHTML = '<span class="advice-num">' + (i + 1) + '</span><p>' + t + '</p>';
+    adviceWrap.appendChild(card);
+  });
+
+  const dimBlock = el("dimBlock");
+  dimBlock.innerHTML = "";
+  Object.keys(DIMS).forEach(k => {
+    const v = dimScores[k], d = DIMS[k];
+    const row = document.createElement("div");
+    row.className = "dim-row";
+    row.innerHTML =
+      '<div class="dim-row-top">' +
+        '<span class="dim-name"><span class="dim-dot" style="background:' + d.color + '"></span>' + d.label + '</span>' +
+        '<span class="dim-score" style="color:' + d.color + '">' + v + '</span>' +
+      '</div>' +
+      '<div class="dim-track"><div class="dim-fill" style="background:' + d.color + '; width:' + v + '%"></div></div>';
+    dimBlock.appendChild(row);
+  });
+
+  el("swCards").innerHTML =
+    '<div class="sw-card">🌈 最放松的领域：<b>' + DIMS[lowest].label + "</b>（" + dimScores[lowest] + "）——这里是你的能量来源。</div>" +
+    '<div class="sw-card">🌧️ 压力最集中的领域：<b>' + DIMS[highest].label + "</b>（" + dimScores[highest] + "）——从这里入手，改善会最明显。</div>";
+
+  showScreen("result");
+  animateRing(index);
+}
+
+function animateRing(index){
+  const circ = 464.96;
+  const target = circ * (1 - index / 100);
+  const ring = el("ringProgress");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { ring.style.strokeDashoffset = target; });
+  });
+  const valueEl = el("ringValue");
+  valueEl.innerHTML = "0<small> / 100</small>";
+  const start = performance.now(), dur = 1000;
+  function tick(now){
+    const p = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    valueEl.innerHTML = Math.round(index * eased) + "<small> / 100</small>";
+    if(p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- 分享 / 提示 ---------- */
+let toastTimer = null;
+function showToast(msg){
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function shareResult(){
+  const { index, tier } = calcResult();
+  const text = "我的「性压抑指数」是 " + index + "/100：" + tier.name + " " + tier.emoji + "\n14 道题、约 3 分钟，你也来测测自己的～";
+  if(navigator.share){
+    navigator.share({ title:"欲望温度计", text }).catch(() => {});
+  }else if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => showToast("结果文案已复制，去粘贴分享吧"));
+  }else{
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); showToast("结果文案已复制，去粘贴分享吧"); }
+    catch(e){ showToast("复制失败，请手动截图分享"); }
+    document.body.removeChild(ta);
+  }
+}
+
+function retest(){
+  clearSaved();
+  startQuiz(false);
+}
+
+/* ---------- 事件 & 初始化 ---------- */
+el("btnStart").addEventListener("click", () => startQuiz(false));
+el("btnPrev").addEventListener("click", prev);
+el("btnNext").addEventListener("click", next);
+el("btnShare").addEventListener("click", shareResult);
+el("btnRetest").addEventListener("click", retest);
+
+const saved = loadSaved();
+if(saved && Array.isArray(saved.answers) && saved.answers.length === QUESTIONS.length){
+  answers = saved.answers;
+  current = saved.current || 0;
+  if(answers.every(a => a !== null)){ showResult(); }
+  else { startQuiz(true); }
+}
+</script>
+</body>
+</html>
