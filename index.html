@@ -182,9 +182,26 @@
     padding:7px 14px; border-radius:999px; margin-bottom:12px;
   }
   .tier-title{font-size:24px; font-weight:800; line-height:1.4;}
+  .tier-tagline{
+    display:inline-block; margin-top:12px; max-width:360px;
+    font-size:15px; font-weight:700; line-height:1.65; color:var(--brand2);
+    background:linear-gradient(90deg,#fff0f6,#f6efff);
+    border-radius:14px; padding:10px 16px;
+  }
   .tier-desc{
     color:#5b5277; font-size:15px; line-height:1.85;
     margin:12px auto 0; max-width:360px;
+  }
+  .state-card{
+    margin-top:18px; background:var(--card); border-radius:16px; box-shadow:var(--shadow);
+    padding:14px 16px; font-size:14px; line-height:1.75; color:#4c4368;
+    text-align:left;
+  }
+  .state-card b{color:var(--brand1);}
+  .hidden-egg{
+    margin-top:10px; border:1.5px dashed #f0a6c8; background:#fff7fa;
+    border-radius:16px; padding:13px 16px; font-size:13.5px; line-height:1.7;
+    color:#a34d74; text-align:left;
   }
   .section-title{
     font-size:17px; font-weight:800; margin:28px 0 12px;
@@ -271,7 +288,7 @@
       <span class="chip">🔒 仅存本地</span>
     </div>
     <div class="intro-card">
-      <strong>测完你会得到：</strong>一个 0–100 的压抑指数、一段温暖的解读、四个维度的松紧分析，以及几条今天就能用上的小建议。
+      <strong>测完你会得到：</strong>一个 0–100 的压抑指数、一只专属动物人格、四个维度的松紧分析，以及几条今天就能用上的小建议。
     </div>
     <div class="intro-actions">
       <button class="btn btn-primary" id="btnStart" type="button">开始测试</button>
@@ -322,8 +339,11 @@
       <div class="result-head" aria-live="polite">
         <span class="tier-chip" id="tierChip">🦄 低压抑</span>
         <h2 class="tier-title" id="tierTitle"></h2>
+        <div class="tier-tagline" id="tierTagline"></div>
         <p class="tier-desc" id="tierDesc"></p>
       </div>
+      <div class="state-card" id="stateCard"></div>
+      <div id="hiddenEggs"></div>
 
       <h3 class="section-title">💌 给你的建议</h3>
       <div id="adviceList"></div>
@@ -393,42 +413,85 @@ const DIMS = {
 
 const TIERS = [
   {
-    max:24, name:"心态松弛的彩虹星人", emoji:"🦄", chip:"低压抑",
-    desc:"你对自己相当坦诚，欲望与身份在你心里大多是舒展的。压抑感也许偶有出现，但很少真正困住你。",
+    max:12, name:"明骚的猴子", emoji:"🐒", chip:"低压抑",
+    tagline:"想贴贴就贴贴，荷尔蒙从来都是明着放。",
+    desc:"你对自己那点小心思相当诚实：看见喜欢的就忍不住多看两眼，聊到兴起就上手上脚。别人还在试探，你已经把「喜欢」两个字写在脑门上了。",
     advice:[
-      "保持这份自我接纳，它会成为你关系里最珍贵的底气。",
-      "继续靠近那些让你「做自己」的人，松弛感会互相传染。",
-      "偶尔紧张也没关系，允许情绪出现，它不会定义你。"
+      "保持这份坦荡，你的直球在圈子里很稀缺。",
+      "偶尔也等等慢热的人，不是谁都像你一样敢。"
     ]
   },
   {
-    max:49, name:"偶尔打结的温柔", emoji:"🌤️", chip:"轻度压抑",
-    desc:"整体上你对自己是接纳的，但在某些场合——家人面前、职场上、或不熟的人群里——你仍会不自觉地收起真实的自己。",
+    max:25, name:"摇尾巴的金毛", emoji:"🐶", chip:"低压抑",
+    tagline:"闻到喜欢的气味就摇尾巴，想要贴贴从来不装。",
+    desc:"你对亲密关系的渴望写在每一根尾巴毛上：想要抱抱、想要摸摸头、想要有个人一起吃饭、一起窝着。你不太掩饰，偶尔甚至有点馋。",
     advice:[
-      "找出最让你紧绷的场合，试着在那里给自己留一小块「做自己」的空间。",
-      "找一个你信任的人，练习说出一句平时不敢说的话，哪怕很小。",
-      "你不需要对所有人坦诚，但至少对一个人，可以试着真实。"
+      "大胆示好的同时，也确认对方真的接得住你的热情。",
+      "你的黏人不是缺点，留给对的人就是加分项。"
     ]
   },
   {
-    max:74, name:"心里藏着一枚小开关", emoji:"🌧️", chip:"中度压抑",
-    desc:"压抑感正在悄悄消耗你的情绪和精力。你习惯先照顾别人的眼光和期待，却很少问自己真正想要什么。",
+    max:37, name:"暗送秋波的雪豹", emoji:"🐆", chip:"轻度压抑",
+    tagline:"看似高冷，其实余光已经锁定目标。",
+    desc:"你表面上云淡风轻，内心其实早就瞄好了目标，只是习惯先观察、先试探，等一个「万无一失」的时机。你的压抑不在欲望本身，而在「要不要出手」的反复纠结。",
     advice:[
-      "试着每天记录一件「今天我为自己的感受做了什么」的小事，把自己放回优先级。",
-      "接触同志社群或 LGBTQ+ 友好的圈子，被理解本身就是一种疗愈。",
-      "如果长期心累，预约彩虹友善的心理咨询师聊聊，是很有力量的一步。"
+      "时机永远不会「绝对成熟」，有七分把握就可以出手了。",
+      "偶尔把心里的剧本念出来，别总是一个人演完一整部剧。"
     ]
   },
   {
-    max:100, name:"你辛苦了，先抱抱自己", emoji:"🌈", chip:"高度压抑",
-    desc:"长期的自我压抑可能已经影响到你的睡眠、情绪和关系。这不是你的错——很多压力来自环境，而不是你本身。",
+    max:50, name:"假装高冷的布偶猫", emoji:"🐱", chip:"轻度压抑",
+    tagline:"嘴上说「无所谓」，尾巴已经摇起来了。",
+    desc:"你渴望被靠近、被需要，但总在对方伸手之前先摆出「我根本不在乎」的姿态。于是很多本来可以靠近的人，都被你的高冷人设劝退了。",
     advice:[
-      "优先照顾自己的身心：规律睡眠、适度运动、写日记，先把电量充回来。",
-      "找一个安全的出口：信任的朋友、同志社群、彩虹友善的咨询师，一次说一点就好。",
-      "把「必须现在出柜」的念头放下——你的安全与节奏，永远比别人的期待重要。"
+      "试着把「其实我也想要」这句话，小声说出口一次。",
+      "高冷是保护色，但别让它变成你和亲密之间唯一的墙。"
+    ]
+  },
+  {
+    max:62, name:"表面憨厚的棕熊", emoji:"🐻", chip:"中度压抑",
+    tagline:"看起来人畜无害，心里已经把你翻来覆去想了八百遍。",
+    desc:"你给人的第一印象是稳重、憨厚、好说话，但你的内心戏远比表现出来的热闹。那些没说出口的渴望，都被你揉进了「下次再说」里。",
+    advice:[
+      "找个时机把「下次再说」改成「就现在」，试试看。",
+      "你的温柔值得被看见，但也要让对方知道你的需求。"
+    ]
+  },
+  {
+    max:75, name:"深海夜游的蓝鲸", emoji:"🐳", chip:"中度压抑",
+    tagline:"渴望像深海歌声，只有同频的人才能听见。",
+    desc:"你内心有很强烈的向往，却习惯把它调成只有自己能听到的音量。你怕说出口太用力，怕被拒绝，怕打破现在的平静——于是孤独地游着。",
+    advice:[
+      "试着向一个安全的人发出一次「声音」，哪怕只是暗示。",
+      "孤独不是你的宿命，只是你还没找到同频的族群。"
+    ]
+  },
+  {
+    max:87, name:"神圣不可侵犯的独角兽", emoji:"🦄", chip:"高度压抑",
+    tagline:"谁靠近都「退退退」，其实心里住着一只想被顺毛的小马。",
+    desc:"你把自己供上了神坛：神圣、高冷、不可侵犯。这套盔甲保护了你，也把几乎所有可能靠近你的人挡在了三米之外。",
+    advice:[
+      "偶尔允许自己「俗气」一点——欲望不脏，它是你活着的证据。",
+      "从允许一个人靠近开始，盔甲是一点点卸下来的。"
+    ]
+  },
+  {
+    max:100, name:"清心寡欲的树懒", emoji:"🦥", chip:"高度压抑",
+    tagline:"「我没有欲望」？不，它只是被你关进了冰窖。",
+    desc:"你看起来无欲无求、岁月静好，但这份「清心寡欲」很可能是把渴望层层冷冻后的结果。冻住的不是欲望本身，而是你面对它时的恐惧。",
+    advice:[
+      "先别急着「解冻」，允许自己慢慢承认：我是有需求的。",
+      "如果长期麻木或疲惫，找个专业人士聊聊，把冰窖门打开一条缝。"
     ]
   }
 ];
+
+const STATE_TAGS = {
+  self:     { tag:"对自己最严苛", line:"你最大的压力来自心里的那个法官，它总在开庭。" },
+  pressure: { tag:"隐身术修炼者", line:"在家人和熟人面前，你自动开启隐身模式，连头像都换了三层。" },
+  express:  { tag:"深夜emo选手",  line:"白天沉默是金，深夜脑内剧场准时开演。" },
+  intimacy: { tag:"过度礼貌的客人", line:"在关系里你永远先问对方好不好，却忘了问自己想要什么。" }
+};
 
 const STORAGE_KEY = "libidoRepressionTestV1";
 const el = id => document.getElementById(id);
@@ -559,9 +622,27 @@ function calcResult(){
 function showResult(){
   const { index, tier, dimScores, lowest, highest } = calcResult();
 
-  el("tierChip").textContent = tier.emoji + " " + tier.chip;
+  el("tierChip").textContent = tier.emoji + " " + tier.chip + " · 指数 " + index;
   el("tierTitle").textContent = tier.name;
+  el("tierTagline").textContent = tier.tagline;
   el("tierDesc").textContent = tier.desc;
+
+  const st = STATE_TAGS[highest];
+  el("stateCard").innerHTML = "🧩 今日状态：<b>" + st.tag + "</b> —— " + st.line;
+
+  const eggs = [];
+  if(index === 50){
+    eggs.push({ name:"薛定谔的猫", emoji:"🐈‍⬛", line:"你恰好卡在压抑与释放的量子叠加态——既压抑又没压抑，直到打开结果的那一瞬间才坍缩。" });
+  }
+  if(index >= 90 && dimScores.self >= 75){
+    eggs.push({ name:"焊死的保险箱", emoji:"🔒", line:"你不仅压抑，还给自己上了三道锁，钥匙已经吞进肚子。先对自己诚实，再谈别的。" });
+  }
+  if(index <= 15 && Object.values(dimScores).every(v => v <= 25)){
+    eggs.push({ name:"全场最松弛的萨摩耶", emoji:"🐕", line:"你的松弛感溢出屏幕，连路过的小狗都想蹭你两下。" });
+  }
+  el("hiddenEggs").innerHTML = eggs.map(e =>
+    '<div class="hidden-egg">🎁 触发隐藏款：<b>' + e.name + "</b> " + e.emoji + " —— " + e.line + "</div>"
+  ).join("");
 
   const adviceWrap = el("adviceList");
   adviceWrap.innerHTML = "";
@@ -626,7 +707,7 @@ function showToast(msg){
 
 function shareResult(){
   const { index, tier } = calcResult();
-  const text = "我的「性压抑指数」是 " + index + "/100：" + tier.name + " " + tier.emoji + "\n14 道题、约 3 分钟，你也来测测自己的～";
+  const text = "我的「性压抑指数」是 " + index + "/100，动物人格：" + tier.name + " " + tier.emoji + "\n「" + tier.tagline + "」\n14 道题、约 3 分钟，你也来测测自己是哪只动物～";
   if(navigator.share){
     navigator.share({ title:"欲望温度计", text }).catch(() => {});
   }else if(navigator.clipboard && navigator.clipboard.writeText){
